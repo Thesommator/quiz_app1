@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS: Code Challenge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+           RETRO TERMINAL / HACKER AESTHETIC
+           Completely different from previous neon/brutalist
+           Matrix-like green-black, monospace, scanlines, CRT effect
+           No gradients, no rounded corners, no shadows from before
+        ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Mono', 'Courier New', monospace;
+            min-height: 100vh;
+            background: #0a0c0f;
+            background-image: radial-gradient(rgba(0, 255, 0, 0.08) 1px, transparent 1px);
+            background-size: 40px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        /* CRT scanline effect */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0, 255, 0, 0.03) 0px, rgba(0, 255, 0, 0.03) 2px, transparent 2px, transparent 6px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* flicker animation for terminal vibe */
+        @keyframes flicker {
+            0% { opacity: 0.95; }
+            100% { opacity: 1; }
+        }
+
+        h1 {
+            font-family: 'Space Mono', monospace;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #00ff41;
+            text-align: center;
+            margin-bottom: 2rem;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+            background: #000000aa;
+            display: inline-block;
+            padding: 0.5rem 1.8rem;
+            border: 1.5px solid #00ff41;
+            box-shadow: 0 0 12px rgba(0, 255, 65, 0.3);
+            backdrop-filter: blur(2px);
+            animation: flicker 3s infinite;
+        }
+
+        /* QUIZ CONTAINER — terminal window style */
+        .quiz-container {
+            width: 100%;
+            max-width: 780px;
+            background: #0a0e12;
+            border: 2px solid #1f9e3a;
+            border-top: 4px solid #00ff41;
+            border-left: 4px solid #00aa33;
+            box-shadow: 8px 8px 0px 0px #003300, inset 0 0 20px rgba(0,255,65,0.05);
+            position: relative;
+            z-index: 5;
+            transition: all 0.15s linear;
+        }
+
+        /* terminal header accent */
+        .quiz-container::before {
+            content: "$>_ TERMINAL_QUIZ v2.0";
+            position: absolute;
+            top: -28px;
+            left: 12px;
+            background: #0a0c0f;
+            color: #0f0;
+            font-size: 0.7rem;
+            font-family: 'Space Mono', monospace;
+            padding: 0 8px;
+            border-left: 1px solid #1f9e3a;
+            border-right: 1px solid #1f9e3a;
+            letter-spacing: -0.5px;
+        }
+
+        .quiz-header {
+            padding: 1.8rem 2rem 1.5rem 2rem;
+            border-bottom: 1px dashed #1f9e3a;
+        }
+
+        /* question styling — code-like */
+        h2 {
+            font-size: 1.45rem;
+            font-weight: 400;
+            font-family: 'Space Mono', monospace;
+            color: #bbffcc;
+            margin-bottom: 1.8rem;
+            line-height: 1.5;
+            background: #0d1117;
+            padding: 1rem 1rem;
+            border-left: 6px solid #00ff41;
+            word-break: break-word;
+            letter-spacing: -0.3px;
+        }
+
+        /* list container — no background cards, simple lines */
+        ul {
+            list-style: none;
+            margin-top: 0.5rem;
+        }
+
+        /* each option — minimal monospace rows */
+        ul li {
+            margin: 0.75rem 0;
+            padding: 0.7rem 0.8rem;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #1a3a1a;
+            transition: all 0.1s ease;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        ul li:hover {
+            background: #0f2a0f;
+            border-left: 3px solid #00ff41;
+            padding-left: calc(0.8rem - 3px);
+        }
+
+        /* custom checkbox-like radio for old-terminal feel */
+        ul li input {
+            appearance: none;
+            width: 1.2rem;
+            height: 1.2rem;
+            background: #010b01;
+            border: 2px solid #2a8c3a;
+            margin-right: 1rem;
+            cursor: pointer;
+            position: relative;
+            transition: 0.05s linear;
+        }
+
+        ul li input:checked {
+            background: #00ff41;
+            border-color: #ffffff;
+            box-shadow: 0 0 5px #00ff41;
+        }
+
+        ul li input:checked::after {
+            content: ">";
+            color: #000;
+            font-weight: bold;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            font-family: monospace;
+        }
+
+        ul li label {
+            font-size: 1rem;
+            font-family: 'Inter', 'Space Mono', monospace;
+            font-weight: 400;
+            color: #b4f5b4;
+            cursor: pointer;
+            width: 100%;
+            letter-spacing: -0.2px;
+            word-break: break-word;
+        }
+
+        /* SUBMIT BUTTON — old school cmd style */
+        button {
+            width: 100%;
+            background: #0b1c0b;
+            border: none;
+            padding: 1rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            font-family: 'Space Mono', monospace;
+            text-transform: uppercase;
+            color: #00ff95;
+            letter-spacing: 3px;
+            cursor: pointer;
+            border-top: 1px solid #237a2d;
+            transition: 0.12s linear;
+            position: relative;
+        }
+
+        button:hover {
+            background: #1a3a1a;
+            color: #ccff66;
+            letter-spacing: 4px;
+            border-top-color: #00ff41;
+            text-shadow: 0 0 3px #00ff41;
+        }
+
+        button:active {
+            background: #0f2a0f;
+            transform: translateY(1px);
+        }
+
+        /* status line simulation */
+        .quiz-container::after {
+            content: ">>> READY <<<";
+            position: absolute;
+            bottom: -22px;
+            right: 12px;
+            font-size: 0.65rem;
+            font-family: monospace;
+            color: #2aab44;
+            background: #030603;
+            padding: 0 8px;
+            letter-spacing: 1px;
+        }
+
+        /* responsive terminal */
+        @media (max-width: 700px) {
+            body {
+                padding: 1rem;
+            }
+            h1 {
+                font-size: 1.5rem;
+                padding: 0.4rem 1rem;
+            }
+            .quiz-container {
+                max-width: 96%;
+            }
+            .quiz-header {
+                padding: 1.2rem;
+            }
+            h2 {
+                font-size: 1rem;
+                padding: 0.7rem;
+            }
+            ul li label {
+                font-size: 0.85rem;
+            }
+            button {
+                font-size: 0.9rem;
+                padding: 0.8rem;
+            }
+        }
+
+        /* selected row effect */
+        ul li:has(input:checked) {
+            background: #0b2b0b;
+            border-left: 4px solid #88ff88;
+        }
+    </style>
+</head>
+<body>
+    <h1>>_ CSC 204: QUIZ_WEBAPP_</h1>
+    <div class="quiz-container" id="quiz">
+        <div class="quiz-header">
+            <h2 id="question">Loading kernel...</h2>
+            <ul>
+                <li>
+                    <input type="radio" name="answer" id="a" class="answer">
+                    <label for="a" id="a_text">[a]</label>
+                </li>
+                <li>
+                    <input type="radio" name="answer" id="b" class="answer">
+                    <label for="b" id="b_text">[b]</label>
+                </li>
+                <li>
+                    <input type="radio" name="answer" id="c" class="answer">
+                    <label for="c" id="c_text">[c]</label>
+                </li>
+            </ul>
+        </div>
+        <button id="submit">[ EXECUTE ]</button>
+    </div>
+
+    <script>
+        // ============================================
+        // COMPUTER SCIENCE QUIZ - 7 UNIQUE QUESTIONS
+        // Retro terminal style with complete functionality
+        // Uses same DOM structure, no extra divs modified
+        // ============================================
+        (function() {
+            // ---------- CS QUIZ DATA (7 questions) ----------
+            const quizData = [
+                {
+                    question: "What does 'HTTP' stand for?",
+                    a: "HyperText Transfer Protocol",
+                    b: "HighTransfer Text Protocol",
+                    c: "HyperText Transmission Pipeline",
+                    correct: "a"
+                },
+                {
+                    question: "Which data structure uses LIFO (Last In First Out)?",
+                    a: "Queue",
+                    b: "Stack",
+                    c: "Array List",
+                    correct: "b"
+                },
+                {
+                    question: "What is the time complexity of binary search on a sorted array?",
+                    a: "O(n)",
+                    b: "O(log n)",
+                    c: "O(n²)",
+                    correct: "b"
+                },
+                {
+                    question: "Which of the following is NOT an object-oriented programming language?",
+                    a: "Java",
+                    b: "C++",
+                    c: "C",
+                    correct: "c"
+                },
+                {
+                    question: "What does 'SQL' stand for?",
+                    a: "Structured Query Language",
+                    b: "Simple Question Language",
+                    c: "Standard Query Logic",
+                    correct: "a"
+                },
+                {
+                    question: "In computer networks, what does 'IP' stand for?",
+                    a: "Internal Protocol",
+                    b: "Internet Protocol",
+                    c: "Interconnect Processor",
+                    correct: "b"
+                },
+                {
+                    question: "Which sorting algorithm has the best average-case time complexity O(n log n)?",
+                    a: "Bubble Sort",
+                    b: "Merge Sort",
+                    c: "Insertion Sort",
+                    correct: "b"
+                }
+            ];
+            
+            // DOM elements - referencing exact same IDs as original
+            const questionEl = document.getElementById('question');
+            const a_text = document.getElementById('a_text');
+            const b_text = document.getElementById('b_text');
+            const c_text = document.getElementById('c_text');
+            const submitBtn = document.getElementById('submit');
+            const answerRadios = document.querySelectorAll('input[name="answer"]');
+            
+            let currentQuiz = 0;
+            let score = 0;
+            
+            // clear all radio selections
+            function deselectAnswers() {
+                answerRadios.forEach(radio => {
+                    radio.checked = false;
+                });
+            }
+            
+            // get selected answer (returns 'a', 'b', 'c' or null)
+            function getSelected() {
+                let selectedValue = null;
+                answerRadios.forEach(radio => {
+                    if(radio.checked) {
+                        selectedValue = radio.id;  // 'a', 'b', or 'c'
+                    }
+                });
+                return selectedValue;
+            }
+            
+            // load current question into DOM
+            function loadQuiz() {
+                deselectAnswers();
+                const currentData = quizData[currentQuiz];
+                if (currentData) {
+                    questionEl.innerText = `[Q${currentQuiz+1}] ${currentData.question}`;
+                    a_text.innerText = `${currentData.a}`;
+                    b_text.innerText = `${currentData.b}`;
+                    c_text.innerText = `${currentData.c}`;
+                }
+            }
+            
+            // render final result in a terminal-like style without breaking container structure
+            function showResults() {
+                const totalQuestions = quizData.length;
+                const percent = (score / totalQuestions) * 100;
+                let statusEmoji = "";
+                let feedbackMsg = "";
+                
+                if (percent === 100) statusEmoji = "[★ ROOT ACCESS GRANTED ★]";
+                else if (percent >= 85) statusEmoji = "[✔️ EXPERT HACKER]";
+                else if (percent >= 70) statusEmoji = "[⚙️ SOLID DEVOPS]";
+                else if (percent >= 55) statusEmoji = "[📡 JUNIOR CODER]";
+                else statusEmoji = "[🐛 DEBUG YOURSELF]";
+                
+                feedbackMsg = `SCORE: ${score}/${totalQuestions}  (${Math.round(percent)}%)`;
+                
+                // replace content inside quiz container but keep the quiz container itself & styling harmony
+                const quizDiv = document.getElementById('quiz');
+                quizDiv.innerHTML = `
+                    <div class="quiz-header" style="border-bottom: none; text-align: left;">
+                        <h2 style="border-left-color: #00ff66; background:#0a0e12;">>_ SYSTEM_OUTPUT</h2>
+                        <div style="margin: 1.5rem 0; font-family: monospace;">
+                            <div style="font-size: 2rem; font-weight: bold; color: #0f0; text-shadow: 0 0 5px #0a0; letter-spacing: -1px;">${feedbackMsg}</div>
+                            <div style="margin-top: 1.6rem; padding: 1rem; background: #0b130b; border-left: 4px solid #2eff6e;">
+                                <span style="color:#9dff9d;">${statusEmoji}</span>
+                                <p style="margin-top: 1rem; color:#aaf0aa; line-height:1.5;">Thank you for executing the CS challenge.<br>Use the prompt below to reboot.</p>
+                            </div>
+                        </div>
+                        <button id="restartBtn" style="background:#1e3a1e; width:100%; border:1px solid #2eff6e; font-family:'Space Mono'; margin-top:0.5rem; letter-spacing:2px;">[ REBOOT SYSTEM ]</button>
+                    </div>
+                `;
+                const restartBtn = document.getElementById('restartBtn');
+                if (restartBtn) {
+                    restartBtn.addEventListener('click', () => {
+                        // full reset: restart quiz from scratch
+                        currentQuiz = 0;
+                        score = 0;
+                        // rebuild original DOM structure exactly as needed (without losing references)
+                        // recreate original quiz HTML content with same ids 
+                        const container = document.getElementById('quiz');
+                        container.innerHTML = `
+                            <div class="quiz-header">
+                                <h2 id="question">Loading kernel...</h2>
+                                <ul>
+                                    <li>
+                                        <input type="radio" name="answer" id="a" class="answer">
+                                        <label for="a" id="a_text">[a]</label>
+                                    </li>
+                                    <li>
+                                        <input type="radio" name="answer" id="b" class="answer">
+                                        <label for="b" id="b_text">[b]</label>
+                                    </li>
+                                    <li>
+                                        <input type="radio" name="answer" id="c" class="answer">
+                                        <label for="c" id="c_text">[c]</label>
+                                    </li>
+                                </ul>
+                            </div>
+                            <button id="submit">[ EXECUTE ]</button>
+                        `;
+                        // rebind global references after reset
+                        window.questionEl = document.getElementById('question');
+                        window.a_text = document.getElementById('a_text');
+                        window.b_text = document.getElementById('b_text');
+                        window.c_text = document.getElementById('c_text');
+                        window.submitBtn = document.getElementById('submit');
+                        window.answerRadios = document.querySelectorAll('input[name="answer"]');
+                        
+                        // update outer variables to new DOM elements
+                        Object.assign(quizState, {
+                            questionEl: window.questionEl,
+                            a_text: window.a_text,
+                            b_text: window.b_text,
+                            c_text: window.c_text,
+                            submitBtn: window.submitBtn,
+                            answerRadios: window.answerRadios
+                        });
+                        
+                        // reinitialize event listener and load first question
+                        quizState.currentQuiz = 0;
+                        quizState.score = 0;
+                        quizState.loadQuiz();
+                        quizState.submitBtn.addEventListener('click', quizState.handleSubmit);
+                    });
+                }
+            }
+            
+            // create state object to manage dynamic re-binding after reset
+            const quizState = {
+                currentQuiz: 0,
+                score: 0,
+                questionEl: questionEl,
+                a_text: a_text,
+                b_text: b_text,
+                c_text: c_text,
+                submitBtn: submitBtn,
+                answerRadios: answerRadios,
+                quizData: quizData,
+                
+                deselectAnswers: function() {
+                    this.answerRadios.forEach(radio => {
+                        radio.checked = false;
+                    });
+                },
+                
+                getSelected: function() {
+                    let selected = null;
+                    this.answerRadios.forEach(radio => {
+                        if(radio.checked) selected = radio.id;
+                    });
+                    return selected;
+                },
+                
+                loadQuiz: function() {
+                    this.deselectAnswers();
+                    const current = this.quizData[this.currentQuiz];
+                    if (current) {
+                        this.questionEl.innerText = `[Q${this.currentQuiz+1}] ${current.question}`;
+                        this.a_text.innerText = `${current.a}`;
+                        this.b_text.innerText = `${current.b}`;
+                        this.c_text.innerText = `${current.c}`;
+                    }
+                },
+                
+                handleSubmit: function() {
+                    const selectedId = quizState.getSelected();
+                    if (selectedId === null) {
+                        // terminal-style warning without breaking anything
+                        const warnMsg = document.createElement('div');
+                        warnMsg.innerText = ">! ERROR: No option selected. Press any key !<";
+                        warnMsg.style.position = "fixed";
+                        warnMsg.style.bottom = "30px";
+                        warnMsg.style.left = "50%";
+                        warnMsg.style.transform = "translateX(-50%)";
+                        warnMsg.style.backgroundColor = "#2c1e1e";
+                        warnMsg.style.color = "#ff8888";
+                        warnMsg.style.fontFamily = "monospace";
+                        warnMsg.style.borderLeft = "4px solid #ff4444";
+                        warnMsg.style.padding = "8px 18px";
+                        warnMsg.style.fontSize = "0.8rem";
+                        warnMsg.style.zIndex = "999";
+                        warnMsg.style.backdropFilter = "blur(8px)";
+                        document.body.appendChild(warnMsg);
+                        setTimeout(() => warnMsg.remove(), 1500);
+                        return;
+                    }
+                    
+                    const currentQ = quizState.quizData[quizState.currentQuiz];
+                    if (selectedId === currentQ.correct) {
+                        quizState.score++;
+                    }
+                    
+                    quizState.currentQuiz++;
+                    if (quizState.currentQuiz < quizState.quizData.length) {
+                        quizState.loadQuiz();
+                    } else {
+                        showResults();   // external showResults uses global score/currentquiz
+                    }
+                }
+            };
+            
+            // bind submit event properly and load first question
+            quizState.loadQuiz();
+            quizState.submitBtn.addEventListener('click', () => {
+                quizState.handleSubmit();
+            });
+            
+            // overwrite original global variables for consistency, but not needed
+            window.quizEngine = quizState;
+        })();
+    </script>
+</body>
+</html>
